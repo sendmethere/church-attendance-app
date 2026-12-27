@@ -10,7 +10,7 @@ const AttendanceManagement = () => {
   const [groupFilter, setGroupFilter] = useState(() => 
     localStorage.getItem('selectedGroup') || 'all'
   );
-  const [tagFilter, setTagFilter] = useState(() => 
+  const [savedTag, setSavedTag] = useState(() => 
     localStorage.getItem('selectedTag') || 'all'
   );
   const [editReason, setEditReason] = useState({});
@@ -27,6 +27,8 @@ const AttendanceManagement = () => {
   const [showAbsentModal, setShowAbsentModal] = useState(false);
   const [showExcusedModal, setShowExcusedModal] = useState(false);
   const [tags, setTags] = useState([]);
+  // 저장된 태그 이름이 태그 목록에 없으면(삭제됨, 예전 저장값) 전체로 본다
+  const tagFilter = tags.some(t => t.name === savedTag) ? savedTag : 'all';
   const [isInitialized, setIsInitialized] = useState(false);
 
   const groups = ['기타', '소프라노', '알토', '테너', '베이스', '기악부'];
@@ -552,13 +554,13 @@ const AttendanceManagement = () => {
   };
 
   const handleTagFilterChange = (tag) => {
-    setTagFilter(tag);
+    setSavedTag(tag);
     localStorage.setItem('selectedTag', tag);
   };
 
   const filteredMembers = (attendance.list?.filter((member) => {
     const groupMatch = groupFilter === 'all' || member.group === groupFilter;
-    const tagMatch = tagFilter === 'all' || (member.tags && member.tags.includes(tagFilter.name));
+    const tagMatch = tagFilter === 'all' || (member.tags && member.tags.includes(tagFilter));
     return groupMatch && tagMatch;
   }) || []).sort((a, b) => {
     const groupIndexA = groups.indexOf(a.group);
@@ -1437,16 +1439,16 @@ const AttendanceManagement = () => {
                   {tags.map((tag) => (
                     <button
                       key={tag.id}
-                      onClick={() => handleTagFilterChange(tag)}
+                      onClick={() => handleTagFilterChange(tag.name)}
                       className={`px-2.5 py-1 text-xs rounded-md flex items-center transition-colors ${
-                        tagFilter === tag
+                        tagFilter === tag.name
                           ? 'bg-purple-500 text-white'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300'
                       }`}
                     >
                       <span>{getShortName(tag.name)}</span>
                       <span className={`ml-1.5 px-1.5 py-0.5 rounded text-[10px] hidden sm:block ${
-                        tagFilter === tag
+                        tagFilter === tag.name
                           ? 'bg-white bg-opacity-25'
                           : 'bg-white'
                       }`}>
