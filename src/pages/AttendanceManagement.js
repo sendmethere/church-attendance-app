@@ -1105,7 +1105,7 @@ const AttendanceManagement = () => {
         </div>
       ) : (
       <div className="w-full max-w-4xl px-2 sm:px-4">
-        <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 mb-4 sm:mb-6 space-y-3">
+        <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 mb-2 space-y-2">
           <div className="flex items-center justify-center gap-1 sm:gap-2">
             <button
               onClick={moveToPreviousSunday}
@@ -1226,16 +1226,10 @@ const AttendanceManagement = () => {
               </button>
             )}
           </div>
-        </div>
 
-        {!hasEvents ? (
-          <div className="w-full bg-white rounded-lg shadow-md p-8 text-center">
-            <p className="text-xl text-gray-600">해당 날짜에 등록된 일정이 없습니다.</p>
-          </div>
-        ) : (
-          <>
-            {/* 통합 통계 섹션 */}
-            <div className="bg-white rounded-lg shadow-md p-3 mb-2">
+          {/* 통합 통계 섹션 */}
+          {hasEvents && (
+            <div>
               {/* 상단 통계 */}
               <div className="grid grid-cols-4 gap-0">
                 <div className="p-1 sm:p-2">
@@ -1293,10 +1287,10 @@ const AttendanceManagement = () => {
 
               {/* 그룹별 통계 (전체 필터 시) */}
               {groupFilter === 'all' && tagFilter === 'all' && (
-                <div className="mt-2 pt-4 border-t border-gray-200">
+                <div className="mt-2 pt-2 border-t border-gray-200">
                   <button
                     onClick={() => setIsGroupStatsOpen(!isGroupStatsOpen)}
-                    className="w-full flex justify-between items-center font-semibold text-gray-700 mb-4 focus:outline-none"
+                    className="w-full flex justify-between items-center font-semibold text-gray-700 mb-1 focus:outline-none"
                   >
                     <div><span className="text-sm sm:text-base">그룹별 통계</span><span className="text-xs text-gray-500 ml-2">({date} ({new Date(date).toLocaleDateString('ko-KR', { weekday: 'short' })}) {timeOfDay === 'am' ? '오전' : timeOfDay === 'pm' ? '오후' : '행사'})</span></div>
                     <svg
@@ -1324,50 +1318,39 @@ const AttendanceManagement = () => {
                     }`}
                   >
                     <div className="overflow-x-auto">
-                      <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
-                          <tr>
-                            <th scope="col" className="px-3 py-2 text-left text-xs sm:text-sm font-medium text-gray-500">
-                              그룹
-                            </th>
-                            <th scope="col" className="px-3 py-2 text-center text-xs sm:text-sm font-medium text-gray-500">
-                              인원
-                            </th>
-                            <th scope="col" className="px-3 py-2 text-center text-xs sm:text-sm font-medium text-[#2cb67d]">
-                              출석
-                            </th>
-                            <th scope="col" className="px-3 py-2 text-center text-xs sm:text-sm font-medium text-[#ff4f5e]">
-                              결석
-                            </th>
-                            <th scope="col" className="px-3 py-2 text-center text-xs sm:text-sm font-medium text-[#f5b841]">
-                              공결
-                            </th>
+                      <table className="w-full text-xs sm:text-sm whitespace-nowrap tabular-nums">
+                        <thead>
+                          <tr className="text-gray-500">
+                            <th scope="col" className="pr-2 py-0.5 text-left font-medium">그룹</th>
+                            <th scope="col" className="px-1 py-0.5 text-right font-medium">인원</th>
+                            <th scope="col" className="w-full px-2 py-0.5"><span className="sr-only">출결 비율</span></th>
+                            <th scope="col" className="px-1 py-0.5 text-right font-medium text-[#2cb67d]">출석</th>
+                            <th scope="col" className="px-1 py-0.5 text-right font-medium text-[#ff4f5e]">결석</th>
+                            <th scope="col" className="px-1 py-0.5 text-right font-medium text-[#f5b841]">공결</th>
+                            <th scope="col" className="pl-1 py-0.5 text-right font-medium">출석률</th>
                           </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody>
                           {groups.map(group => {
-                            const groupMembers = attendance.list?.filter(member => member.group === group) || [];
-                            const stats = calculateStats(groupMembers);
+                            const stats = calculateStats(attendance.list?.filter(member => member.group === group) || []);
                             return (
-                              <tr key={group} className="hover:bg-gray-50">
-                                <td className="px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-gray-900">
-                                  {getGroupDisplayName(group)}
+                              <tr key={group} className="text-gray-900 hover:bg-gray-50">
+                                <td className="pr-2 py-0.5">{getGroupDisplayName(group)}</td>
+                                <td className="px-1 py-0.5 text-right">{stats.total}</td>
+                                <td className="px-2 py-0.5">
+                                  <div
+                                    className="flex h-3.5 rounded overflow-hidden bg-gray-100"
+                                    title={`출석 ${stats.presentRate}% · 결석 ${stats.absentRate}% · 공결 ${stats.excusedRate}%`}
+                                  >
+                                    <div className="bg-[#2cb67d]" style={{ width: `${stats.presentRate}%` }} />
+                                    <div className="bg-[#ff4f5e]" style={{ width: `${stats.absentRate}%` }} />
+                                    <div className="bg-[#f5b841]" style={{ width: `${stats.excusedRate}%` }} />
+                                  </div>
                                 </td>
-                                <td className="px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-center text-gray-900">
-                                  {stats.total}명
-                                </td>
-                                <td className="px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-center">
-                                  <div className="text-[#2cb67d]">{stats.present}명</div>
-                                  <div className="text-[#2cb67d] text-xs">({stats.presentRate}%)</div>
-                                </td>
-                                <td className="px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-center">
-                                  <div className="text-[#ff4f5e]">{stats.absent}명</div>
-                                  <div className="text-[#ff4f5e] text-xs">({stats.absentRate}%)</div>
-                                </td>
-                                <td className="px-3 py-2 whitespace-nowrap text-xs sm:text-sm text-center">
-                                  <div className="text-[#f5b841]">{stats.excused}명</div>
-                                  <div className="text-[#f5b841] text-xs">({stats.excusedRate}%)</div>
-                                </td>
+                                <td className="px-1 py-0.5 text-right text-[#2cb67d]">{stats.present}</td>
+                                <td className="px-1 py-0.5 text-right text-[#ff4f5e]">{stats.absent}</td>
+                                <td className="px-1 py-0.5 text-right text-[#f5b841]">{stats.excused}</td>
+                                <td className="pl-1 py-0.5 text-right">{Math.round(stats.presentRate)}%</td>
                               </tr>
                             );
                           })}
@@ -1378,7 +1361,15 @@ const AttendanceManagement = () => {
                 </div>
               )}
             </div>
+          )}
+        </div>
 
+        {!hasEvents ? (
+          <div className="w-full bg-white rounded-lg shadow-md p-8 text-center">
+            <p className="text-xl text-gray-600">해당 날짜에 등록된 일정이 없습니다.</p>
+          </div>
+        ) : (
+          <>
             <div className="flex flex-col space-y-2 my-4">
               <div>
                 <div className="flex flex-wrap gap-1.5 items-center border-b border-gray-200 pb-2">
