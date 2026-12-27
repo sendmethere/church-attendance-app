@@ -66,12 +66,30 @@ function LoginPage() {
           <input
             id="password"
             type="password"
+            inputMode={useEmail ? undefined : 'none'} // 키패드를 쓸 때는 휴대폰 자판을 띄우지 않는다
+            autoComplete="current-password"
             placeholder="비밀번호를 입력하세요"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full px-3 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring focus:ring-blue-300"
           />
         </div>
+        {!useEmail && <div className="grid grid-cols-3 gap-2 mb-4">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '전체 지움', '0', '⌫'].map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-label={k === '⌫' ? '한 글자 지움' : k}
+              onClick={() => {
+                setError('');
+                setPassword((p) => (k === '⌫' ? p.slice(0, -1) : k === '전체 지움' ? '' : p + k));
+              }}
+              className={`h-14 rounded-lg border bg-gray-50 text-gray-700 hover:bg-gray-100 active:bg-gray-200 select-none touch-manipulation ${k === '전체 지움' ? 'text-sm' : 'text-2xl font-semibold'}`}
+            >
+              {k}
+            </button>
+          ))}
+        </div>}
         <button
           type="submit"
           className="w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring focus:ring-blue-300"
@@ -80,7 +98,7 @@ function LoginPage() {
         </button>
         <button
           type="button"
-          onClick={() => { setUseEmail(!useEmail); setError(''); }}
+          onClick={() => { setUseEmail(!useEmail); setPassword(''); setError(''); }}
           className="w-full mt-4 text-sm text-gray-500 hover:text-gray-700"
         >
           {useEmail ? '비밀번호만으로 로그인' : '이메일로 로그인'}
