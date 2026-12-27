@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import db from '../firebase';
 
+// 이메일을 비우면 이 공용 계정으로 로그인한다. 비밀번호는 Firebase 콘솔에서 정하고 코드에 적지 않는다.
+const SHARED_EMAIL = 'choir@jjch-choir-attendance.firebaseapp.com';
+
 function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,12 +25,14 @@ function LoginPage() {
 
   const handleLogin = async () => {
     const { data, error } = await db.auth.signInWithPassword({
-      email,
+      email: email.trim() || SHARED_EMAIL,
       password,
     });
 
     if (error) {
-      setError('Invalid email or password');
+      setError(error.code === 'auth/too-many-requests'
+        ? '시도가 너무 많습니다. 잠시 후 다시 시도하세요.'
+        : '이메일 또는 비밀번호가 맞지 않습니다.');
     } else {
       setError('');
       navigate('/attendance'); // 성공 시 Attendance 페이지로 이동
@@ -41,12 +46,12 @@ function LoginPage() {
         {error && <p className="text-red-500 text-sm text-center mb-4">{error}</p>}
         <div className="mb-4">
           <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="email">
-            이메일 주소
+            이메일 주소 (선택)
           </label>
           <input
             id="email"
             type="email"
-            placeholder="이메일 주소를 입력하세요"
+            placeholder="공용 비밀번호를 쓰면 비워 두세요"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-3 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring focus:ring-blue-300"

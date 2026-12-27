@@ -437,6 +437,26 @@ const AttendanceManagement = () => {
         alert('업데이트 중 오류가 발생했습니다.');
       } else {
         console.log('Update successful');
+        // 저장 1회 = 로그 1건. 누가·언제·어느 단원을 무엇에서 무엇으로 바꿨는지 남긴다
+        try {
+          const { data: { session } } = await db.auth.getSession();
+          const entries = currentAttendanceData.list
+            .filter(m => changes[m.id])
+            .map(m => ({
+              id: m.id, name: m.name, group: m.group,
+              from: m.status, to: changes[m.id].status, reason: changes[m.id].reason || '',
+            }));
+          await db.from('attendance_logs').insert([{
+            id: crypto.randomUUID(),
+            date: formattedDate,
+            event_type: eventType,
+            saved_at: new Date().toISOString(),
+            user: session?.user?.email || '',
+            entries,
+          }]);
+        } catch (logError) {
+          console.error('Log error:', logError); // 로그 실패가 출석 저장을 막지 않는다
+        }
         setAttendance(updatedAttendanceData);
         setChanges({});
         alert('성공적으로 업데이트되었습니다.');

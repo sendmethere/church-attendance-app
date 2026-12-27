@@ -9,6 +9,7 @@ import Statistics from './pages/Statistics';
 import Events from './pages/Events';
 import Notice from './pages/Notice';
 import TagManagement from './pages/TagManagement';
+import AttendanceLogs from './pages/AttendanceLogs';
 import Navbar from './pages/Navbar';
 import { useLocation } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
@@ -108,6 +109,11 @@ function App() {
           <Route path="/notice" element={
             <ProtectedRoute>
               <Notice />
+            </ProtectedRoute>
+          } />
+          <Route path="/logs" element={
+            <ProtectedRoute>
+              <AttendanceLogs />
             </ProtectedRoute>
           } />
           <Route path="/tags" element={

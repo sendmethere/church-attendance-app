@@ -99,6 +99,16 @@ const Navbar = () => {
               >
                 <span className="text-xs">태그</span>
               </Link>
+              <Link
+                to="/logs"
+                className={`hidden sm:inline-flex items-center px-2.5 my-1.5 rounded-md text-sm font-medium transition-colors ${
+                  isActive('/logs')
+                    ? 'bg-gray-100 text-gray-900'
+                    : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                }`}
+              >
+                <span className="text-xs">기록</span>
+              </Link>
             </div>
           </div>
           
