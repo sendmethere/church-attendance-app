@@ -16,7 +16,6 @@ const AttendanceManagement = () => {
   const [editReason, setEditReason] = useState({});
   const [changes, setChanges] = useState({});
   const [isUpdating, setIsUpdating] = useState(false);
-  const [isGroupStatsOpen, setIsGroupStatsOpen] = useState(false);
   const [yearInput, setYearInput] = useState('');
   const [monthInput, setMonthInput] = useState('');
   const [dayInput, setDayInput] = useState('');
@@ -1098,14 +1097,13 @@ const AttendanceManagement = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center pt-4 pb-6 sm:pb-6">
-      <h1 className="text-lg sm:text-xl font-bold text-gray-800 mb-3">전주교회 찬양대</h1>
       {!isInitialized ? (
         <div className="w-full max-w-4xl px-2 sm:px-4 flex justify-center items-center h-64">
           <p className="text-gray-600">로딩 중...</p>
         </div>
       ) : (
       <div className="w-full max-w-4xl px-2 sm:px-4">
-        <div className="bg-white rounded-xl shadow-md p-3 sm:p-4 mb-2 space-y-2">
+        <div className="mb-2 space-y-2">
           <div className="flex items-center justify-center gap-1 sm:gap-2">
             <button
               onClick={moveToPreviousSunday}
@@ -1146,7 +1144,7 @@ const AttendanceManagement = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex flex-1 p-1 bg-gray-100 rounded-lg">
+            <div className="flex flex-1 p-1 bg-gray-200 rounded-lg">
               <button
                 className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors ${
                   timeOfDay === 'am'
@@ -1195,16 +1193,7 @@ const AttendanceManagement = () => {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={syncMembers}
-              title="멤버 화면의 명부를 이 날짜 출석부에 반영 (추가·파트/태그 변경·퇴단 제거)"
-              className="inline-flex items-center gap-1 px-2 py-2 rounded-lg text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-            >
-              <ArrowPathIcon className="h-4 w-4" />
-              명부 반영
-            </button>
-
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {timeOfDay === 'pm' && (
               <button
                 onClick={applyMorningAttendance}
@@ -1218,148 +1207,68 @@ const AttendanceManagement = () => {
               <button
                 onClick={handleBulkUpdate}
                 disabled={isUpdating}
-                className={`ml-auto px-4 py-2 rounded-lg text-sm font-semibold text-white ${
+                className={`px-4 py-2 rounded-lg text-sm font-semibold text-white ${
                   isUpdating ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#2cb67d] hover:opacity-90'
                 } transition`}
               >
                 {isUpdating ? '업데이트 중...' : '변경사항 저장'}
               </button>
             )}
+
+            <button
+              onClick={syncMembers}
+              title="멤버 화면의 명부를 이 날짜 출석부에 반영 (추가·파트/태그 변경·퇴단 제거)"
+              className="inline-flex items-center gap-1 px-2 py-2 rounded-lg text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+            >
+              <ArrowPathIcon className="h-4 w-4" />
+              명부 반영
+            </button>
           </div>
 
           {/* 통합 통계 섹션 */}
           {hasEvents && (
-            <div>
-              {/* 상단 통계 */}
-              <div className="grid grid-cols-4 gap-0">
-                <div className="p-1 sm:p-2">
-                  <h3 className="text-sm sm:text-base font-semibold text-gray-700 mb-1 sm:mb-2">
-                    {groupFilter === 'all' ? '전체' : groupFilter}
-                  </h3>
-                  <p className="text-xl sm:text-2xl font-bold text-black">
-                    {filteredMembers.length}명
-                  </p>
-                </div>
-                <div className="p-1 sm:p-2">
-                  <h3 className="text-sm sm:text-lg font-semibold text-gray-700 sm:mb-1">출석</h3>
-                  <p className="text-xs text-gray-400">연습 일정 참석</p>
-                  <div className="flex flex-col">
-                    <p className="text-xl sm:text-2xl font-bold text-[#2cb67d] mb-1">
-                      {filteredMembers.filter(item => item.status === 'present').length}명
-                    </p>
-                    <p className="text-xs sm:text-sm text-[#2cb67d]">
-                      ({calculateStats(filteredMembers).presentRate}%)
-                    </p>
-                  </div>
-                </div>
-                <div 
-                  className="p-1 sm:p-2 cursor-pointer hover:bg-gray-50 transition-colors"
-                  onClick={() => setShowAbsentModal(true)}
-                >
-                  <h3 className="text-sm sm:text-lg font-semibold text-gray-700 sm:mb-1">결석</h3>
-                  <p className="text-xs text-gray-400">무단으로 결석</p>
-                  <div className="flex flex-col">
-                    <p className="text-xl sm:text-2xl font-bold text-[#ff4f5e] mb-1">
-                      {filteredMembers.filter(item => item.status === 'absent').length}명
-                    </p>
-                    <p className="text-xs sm:text-sm text-[#ff4f5e]">
-                      ({calculateStats(filteredMembers).absentRate}%)
-                    </p>
-                  </div>
-                </div>
-                <div 
-                  className="p-1 sm:p-2 cursor-pointer hover:bg-gray-50 transition-colors"
-                  onClick={() => setShowExcusedModal(true)}
-                >
-                  <h3 className="text-sm sm:text-lg font-semibold text-gray-700 sm:mb-1">공결</h3>
-                  <p className="text-xs text-gray-400">합당한 결석사유 알림</p>  
-                  <div className="flex flex-col">
-                    <p className="text-xl sm:text-2xl font-bold text-[#f5b841] mb-1">
-                      {filteredMembers.filter(item => item.status === 'excused').length}명
-                    </p>
-                    <p className="text-xs sm:text-sm text-[#f5b841]">
-                      ({calculateStats(filteredMembers).excusedRate}%)
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-
-              {/* 그룹별 통계 (전체 필터 시) */}
-              {groupFilter === 'all' && tagFilter === 'all' && (
-                <div className="mt-2 pt-2 border-t border-gray-200">
-                  <button
-                    onClick={() => setIsGroupStatsOpen(!isGroupStatsOpen)}
-                    className="w-full flex justify-between items-center font-semibold text-gray-700 mb-1 focus:outline-none"
-                  >
-                    <div><span className="text-sm sm:text-base">그룹별 통계</span><span className="text-xs text-gray-500 ml-2">({date} ({new Date(date).toLocaleDateString('ko-KR', { weekday: 'short' })}) {timeOfDay === 'am' ? '오전' : timeOfDay === 'pm' ? '오후' : '행사'})</span></div>
-                    <svg
-                      className={`w-6 h-6 transform transition-transform duration-200 ${
-                        isGroupStatsOpen ? 'rotate-180' : ''
-                      }`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </button>
-                  
-                  <div
-                    className={`overflow-hidden transition-all duration-200 ${
-                      isGroupStatsOpen 
-                        ? 'max-h-[1000px] opacity-100' 
-                        : 'max-h-0 opacity-0'
-                    }`}
-                  >
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-xs sm:text-sm whitespace-nowrap tabular-nums">
-                        <thead>
-                          <tr className="text-gray-500">
-                            <th scope="col" className="pr-2 py-0.5 text-left font-medium">그룹</th>
-                            <th scope="col" className="px-1 py-0.5 text-right font-medium">인원</th>
-                            <th scope="col" className="w-full px-2 py-0.5"><span className="sr-only">출결 비율</span></th>
-                            <th scope="col" className="px-1 py-0.5 text-right font-medium text-[#2cb67d]">출석</th>
-                            <th scope="col" className="px-1 py-0.5 text-right font-medium text-[#ff4f5e]">결석</th>
-                            <th scope="col" className="px-1 py-0.5 text-right font-medium text-[#f5b841]">공결</th>
-                            <th scope="col" className="pl-1 py-0.5 text-right font-medium">출석률</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {groups.map(group => {
-                            const stats = calculateStats(attendance.list?.filter(member => member.group === group) || []);
-                            return (
-                              <tr key={group} className="text-gray-900 hover:bg-gray-50">
-                                <td className="pr-2 py-0.5">{getGroupDisplayName(group)}</td>
-                                <td className="px-1 py-0.5 text-right">{stats.total}</td>
-                                <td className="px-2 py-0.5">
-                                  <div
-                                    className="flex h-3.5 rounded overflow-hidden bg-gray-100"
-                                    title={`출석 ${stats.presentRate}% · 결석 ${stats.absentRate}% · 공결 ${stats.excusedRate}%`}
-                                  >
-                                    <div className="bg-[#2cb67d]" style={{ width: `${stats.presentRate}%` }} />
-                                    <div className="bg-[#ff4f5e]" style={{ width: `${stats.absentRate}%` }} />
-                                    <div className="bg-[#f5b841]" style={{ width: `${stats.excusedRate}%` }} />
-                                  </div>
-                                </td>
-                                <td className="px-1 py-0.5 text-right text-[#2cb67d]">{stats.present}</td>
-                                <td className="px-1 py-0.5 text-right text-[#ff4f5e]">{stats.absent}</td>
-                                <td className="px-1 py-0.5 text-right text-[#f5b841]">{stats.excused}</td>
-                                <td className="pl-1 py-0.5 text-right">{Math.round(stats.presentRate)}%</td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              )}
+            <div className="overflow-x-auto bg-white rounded-lg border border-gray-200">
+              <table className="w-full table-fixed text-[15px] whitespace-nowrap tabular-nums">
+                <thead>
+                  <tr className="text-gray-500">
+                    <th scope="col" className="pl-3 sm:pl-4 pr-1 py-2 text-left font-medium">그룹</th>
+                    <th scope="col" className="px-1 py-2 text-right font-medium">인원</th>
+                    <th scope="col" className="px-1 py-2 text-right font-medium text-[#2cb67d]" title="연습 일정 참석">출석</th>
+                    <th scope="col" className="px-1 py-2 text-right font-medium text-[#ff4f5e]" title="무단으로 결석">결석</th>
+                    <th scope="col" className="px-1 py-2 text-right font-medium text-[#f5b841]" title="합당한 결석사유 알림">공결</th>
+                    <th scope="col" className="pl-1 pr-3 sm:pr-4 py-2 text-right font-medium">출석률</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {/* 첫 행은 현재 필터의 합계, 필터가 없을 때만 그룹별 행을 붙인다 */}
+                  {[null, ...(groupFilter === 'all' && tagFilter === 'all' ? groups : [])].map(group => {
+                    const isTotal = group === null;
+                    const stats = calculateStats(isTotal ? filteredMembers : attendance.list?.filter(member => member.group === group));
+                    const totalLabel = [groupFilter, tagFilter].filter(f => f !== 'all').map(getGroupDisplayName).join(' · ') || '전체';
+                    return (
+                      <tr
+                        key={group ?? 'total'}
+                        className={isTotal ? 'font-bold text-black border-t border-gray-200' : 'text-gray-900 border-t border-gray-200 hover:bg-gray-50'}
+                      >
+                        <td className={"pl-3 sm:pl-4 pr-1 py-2"}>{isTotal ? totalLabel : getGroupDisplayName(group)}</td>
+                        <td className="px-1 text-right">{stats.total}</td>
+                        <td className="px-1 text-right text-[#2cb67d]">{stats.present}</td>
+                        <td className="px-1 text-right text-[#ff4f5e]">
+                          {isTotal
+                            ? <button onClick={() => setShowAbsentModal(true)} aria-label={`결석 ${stats.absent}명 명단 보기`} className="px-1 -mx-1 py-1 underline underline-offset-2">{stats.absent}</button>
+                            : stats.absent}
+                        </td>
+                        <td className="px-1 text-right text-[#f5b841]">
+                          {isTotal
+                            ? <button onClick={() => setShowExcusedModal(true)} aria-label={`공결 ${stats.excused}명 명단 보기`} className="px-1 -mx-1 py-1 underline underline-offset-2">{stats.excused}</button>
+                            : stats.excused}
+                        </td>
+                        <td className="pl-1 pr-3 sm:pr-4 text-right">{Math.round(stats.presentRate)}%</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
